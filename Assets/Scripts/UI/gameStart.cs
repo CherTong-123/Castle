@@ -2,18 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// 主菜单：点“开始游戏”按钮，从场景 0（菜单）切到场景 1（游戏）。
-///
-/// 用法（二选一）：
-///   1. 挂在“开始游戏”按钮物体上：会自动取同物体上的 Button，不用拖任何东西。
-///   2. 挂在 Canvas 或空物体上：把按钮拖到 Start Button 字段。
-///
-/// 场景顺序在 File > Build Settings（Unity 6 里叫 Build Profiles）里排：
-///   0 = 菜单场景
-///   1 = 游戏场景
-/// 顺序不对就去改 Inspector 里的 Game Scene Index。
-/// </summary>
+
 public class gameStart : MonoBehaviour
 {
     [Header("开始按钮")]
