@@ -6,14 +6,18 @@ public class PlayerInteract : MonoBehaviour
 {
     public Npc DialogueTarget { get; private set; }
     public event Action<Npc> DialogueTargetChanged;
+    public Portal PortalTarget { get; private set; }
+    public event Action<Portal> PortalTargetChanged;
 
     // 按碰撞体记录，避免同一个 NPC 的多个触发区互相覆盖。
     private readonly List<Collider2D> npcColliders = new List<Collider2D>();
+    private readonly List<Collider2D> portalColliders = new List<Collider2D>();
 
     private void Update()
     {
         // NPC 被隐藏、禁用或销毁时，也需要清理交互目标。
         RefreshDialogueTarget();
+        RefreshPortalTarget();
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -24,14 +28,37 @@ public class PlayerInteract : MonoBehaviour
             RefreshDialogueTarget();
         }
         if (other.CompareTag("Item")) Debug.Log("进入拾取区域");
-        if (other.CompareTag("Portal")) Debug.Log("进入传送门");
+        if (other.isTrigger && other.GetComponentInParent<Portal>() != null)
+        {
+            if (!portalColliders.Contains(other)) portalColliders.Add(other);
+            RefreshPortalTarget();
+        }
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
         if (npcColliders.Remove(other)) RefreshDialogueTarget();
         if (other.CompareTag("Item")) Debug.Log("离开拾取区域");
-        if (other.CompareTag("Portal")) Debug.Log("离开传送门");
+        if (portalColliders.Remove(other)) RefreshPortalTarget();
+    }
+
+    private void RefreshPortalTarget()
+    {
+        portalColliders.RemoveAll(collider => collider == null ||
+            !collider.enabled || !collider.gameObject.activeInHierarchy);
+        Portal nextTarget = null;
+        foreach (var collider in portalColliders)
+        {
+            var portal = collider.GetComponentInParent<Portal>();
+            if (portal != null && portal.isActiveAndEnabled)
+            {
+                nextTarget = portal;
+                break;
+            }
+        }
+        if (ReferenceEquals(PortalTarget, nextTarget)) return;
+        PortalTarget = nextTarget;
+        PortalTargetChanged?.Invoke(PortalTarget);
     }
 
     private void RefreshDialogueTarget()
@@ -56,9 +83,13 @@ public class PlayerInteract : MonoBehaviour
         DialogueTargetChanged?.Invoke(DialogueTarget);
     }
 
-    private void OnDisable()
+    public void ClearTargets()
     {
         npcColliders.Clear();
+        portalColliders.Clear();
         RefreshDialogueTarget();
+        RefreshPortalTarget();
     }
+
+    private void OnDisable() => ClearTargets();
 }
