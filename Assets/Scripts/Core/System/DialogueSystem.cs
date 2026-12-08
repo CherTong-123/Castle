@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>按 E 开始对话，使用数字键或鼠标选择回答，按 nextNodeId 跳转。</summary>
+/// <summary>按 F 开始对话，使用数字键或鼠标选择回答，按 nextNodeId 跳转。</summary>
 public class DialogueSystem : MonoBehaviour
 {
     [SerializeField] private PlayerInteract playerInteract;
@@ -29,6 +29,7 @@ public class DialogueSystem : MonoBehaviour
 
     private void OnEnable()
     {
+        if (PlayerSession.Instance != null) playerInteract = PlayerSession.Instance.Interact;
         if (playerInteract == null)
         {
             Debug.LogError("DialogueSystem 尚未绑定 PlayerInteract。", this);
@@ -54,7 +55,7 @@ public class DialogueSystem : MonoBehaviour
         }
         if (!IsInDialogue)
         {
-            if (target != null && Input.GetKeyDown(KeyCode.E)) StartDialogue();
+            if (target != null && Input.GetKeyDown(KeyCode.F)) StartDialogue();
             return;
         }
         if (target == null || !target.isActiveAndEnabled)
@@ -83,7 +84,7 @@ public class DialogueSystem : MonoBehaviour
         if (IsInDialogue) EndDialogue("离开对话区域");
         target = npc;
         if (CanStartDialogue)
-            Debug.Log($"进入 {target.Data.name} 的对话区域，按 E 开始对话。", this);
+            Debug.Log($"进入 {target.Data.name} 的对话区域，按 F 开始对话。", this);
         RefreshIdentity();
     }
 

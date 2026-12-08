@@ -22,6 +22,22 @@ public class PlayerMove : MonoBehaviour
     public bool IsDialoguePending { get; private set; }
     private RigidbodyConstraints2D constraintsBeforeDialogue;
 
+    /// <summary>切换房间后重置移动目标，避免继续向旧房间坐标移动。</summary>
+    public void TeleportTo(Vector2 position)
+    {
+        SetDialoguePending(false);
+        if (IsDialogueLocked) SetDialogueLocked(false);
+        isMoving = false;
+        direction = Vector2.zero;
+        nextMoveTime = 0f;
+        targetPosition = position;
+        rb.velocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        rb.position = position;
+        transform.position = new Vector3(position.x, position.y, transform.position.z);
+        if (ani != null) ani.SetBool("isMoving", false);
+    }
+
     /// <summary>等待当前格走完时，只阻止下一步输入，不中断当前移动。</summary>
     public void SetDialoguePending(bool pending)
     {
